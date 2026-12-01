@@ -5,7 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.0.15] - Unreleased
+## [Unreleased]
+
+## [0.0.15] - 2026-12-01
+
+### Breaking
+
+- `DateTimeError` gains a variant, `InvalidRange`, returned by
+  `DateTimeRange::new` when `start > end`. The enum is not
+  `#[non_exhaustive]`, so downstream code that matches every
+  `DateTimeError` variant without a wildcard arm (`_ =>`) stops
+  compiling until it handles `InvalidRange` or adds a wildcard arm.
+  Code that only constructs, propagates or displays the error is
+  unaffected.
 
 ### Added
 
@@ -310,7 +322,8 @@ RUSTSEC fix; downgrading would reintroduce the vulnerability.
 
 - Earlier history; see git log for details.
 
-[Unreleased]: https://github.com/sebastienrousseau/dtt/compare/v0.0.14...HEAD
+[Unreleased]: https://github.com/sebastienrousseau/dtt/compare/v0.0.15...HEAD
+[0.0.15]: https://github.com/sebastienrousseau/dtt/compare/v0.0.14...v0.0.15
 [0.0.14]: https://github.com/sebastienrousseau/dtt/compare/v0.0.13...v0.0.14
 [0.0.13]: https://github.com/sebastienrousseau/dtt/compare/v0.0.12...v0.0.13
 [0.0.12]: https://github.com/sebastienrousseau/dtt/compare/v0.0.11...v0.0.12
