@@ -282,6 +282,17 @@ fn bench_next_previous_day(c: &mut Criterion) {
     });
 }
 
+fn bench_add_business_days(c: &mut Criterion) {
+    // Monday 2024-01-15.
+    let dt = DateTime::parse("2024-01-15T09:00:00Z").expect("fixed");
+    let _ = c.bench_function("add_business_days(10)", |b| {
+        b.iter(|| black_box(&dt).add_business_days(black_box(10)));
+    });
+    let _ = c.bench_function("add_business_days(-10)", |b| {
+        b.iter(|| black_box(&dt).add_business_days(black_box(-10)));
+    });
+}
+
 fn bench_add_months(c: &mut Criterion) {
     let dt = DateTime::default();
     let _ = c.bench_function("add_months(6)", |b| {
@@ -530,6 +541,7 @@ criterion_group!(
     bench_add_days,
     bench_add_days_negative,
     bench_next_previous_day,
+    bench_add_business_days,
     bench_add_months,
     bench_sub_months,
     bench_add_years,

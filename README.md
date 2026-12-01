@@ -125,7 +125,7 @@ Most datetime libraries silently produce wrong answers in surprising places. DTT
 | **Parsing** | RFC 3339 with offset, RFC 2822, ISO 8601 calendar, week and ordinal dates, custom format strings |
 | **Formatting** | RFC 3339 (also allocation-free into a buffer), ISO 8601 week and ordinal dates, custom format descriptors |
 | **Validation** | Components, ranges, leap years, ISO 8601, time strings |
-| **Arithmetic** | `add_days`, `add_months`, `add_years` (overflow-checked) |
+| **Arithmetic** | `add_days`, `add_months`, `add_years` (overflow-checked), business days with pluggable holiday calendars |
 | **Comparisons** | `Eq`, `Ord`, `Hash` — all UTC-normalised |
 | **Ranges** | `DateTimeRange` with `contains`, `intersects`, `intersection`, `union`, `duration` |
 | **Calendar helpers** | `start_of_week`, `end_of_month`, `iso_week`, `iso_year` |
@@ -234,6 +234,28 @@ let next_year = dt.add_years(1)?;
 let monday    = dt.start_of_week()?;
 let sunday    = dt.end_of_week()?;
 let last_day  = dt.end_of_month()?;
+# Ok::<(), AppError>(())
+```
+
+### Business Days
+
+```rust
+use dtt::prelude::*;
+
+/// Flags 2024-12-25 as a holiday.
+struct Christmas;
+impl HolidayCalendar for Christmas {
+    fn is_holiday(&self, dt: &DateTime) -> bool {
+        (dt.year(), dt.month() as u8, dt.day()) == (2024, 12, 25)
+    }
+}
+
+let fri = DateTime::parse("2024-01-12T09:00:00Z")?;
+assert_eq!(fri.next_business_day()?, DateTime::parse("2024-01-15T09:00:00Z")?);
+assert_eq!(fri.add_business_days(5)?, DateTime::parse("2024-01-19T09:00:00Z")?);
+
+let tue = DateTime::parse("2024-12-24T09:00:00Z")?;
+assert_eq!(tue.next_business_day_in(&Christmas)?, DateTime::parse("2024-12-26T09:00:00Z")?);
 # Ok::<(), AppError>(())
 ```
 

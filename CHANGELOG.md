@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Business-day arithmetic (#134): `is_business_day`,
+  `next_business_day`, `previous_business_day` and
+  `add_business_days(n)` skip weekends; each has an `_in(&calendar)`
+  variant taking a `dtt::business::HolidayCalendar` (one method,
+  `is_holiday`). `NoHolidays` is the zero-sized empty calendar. Dates
+  are judged in the value's own offset, the time of day is kept, and
+  walking past the supported date range returns
+  `DateTimeError::InvalidDate` instead of panicking.
 - `dtt::range::DateTimeRange` (also in the prelude), a closed range of
   instants with `contains`, `intersects`, `intersection`, `union` and
   `duration` (#132). Bounds are inclusive, like
