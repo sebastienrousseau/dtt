@@ -14,6 +14,8 @@ jobs:
     with:
       rust-version: 'stable'
       run-coverage: true
+      # rustc source-based coverage; ptrace can drop lines after dep-only changes.
+      coverage-engine: llvm
     secrets:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 

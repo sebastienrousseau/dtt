@@ -282,7 +282,14 @@ mod tests {
             let past_dt = (dt - Duration::days(1))?; // Unwrap the Result
             assert_eq!(
                 past_dt.day(),
-                if dt.day() == 1 { 31 } else { dt.day() - 1 }
+                time::Date::from_calendar_date(
+                    dt.year(),
+                    dt.month(),
+                    dt.day()
+                )?
+                .previous_day()
+                .ok_or("no previous day")?
+                .day()
             );
             Ok(())
         }
@@ -295,7 +302,14 @@ mod tests {
             let result = dt.add_days(-1)?;
             assert_eq!(
                 result.day(),
-                if dt.day() == 1 { 31 } else { dt.day() - 1 }
+                time::Date::from_calendar_date(
+                    dt.year(),
+                    dt.month(),
+                    dt.day()
+                )?
+                .previous_day()
+                .ok_or("no previous day")?
+                .day()
             );
             Ok(())
         }

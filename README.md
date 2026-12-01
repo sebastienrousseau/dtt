@@ -13,7 +13,7 @@
   <a href="https://crates.io/crates/dtt"><img src="https://img.shields.io/crates/v/dtt.svg?style=for-the-badge&color=fc8d62&logo=rust" alt="Crates.io" /></a>
   <a href="https://docs.rs/dtt"><img src="https://img.shields.io/badge/docs.rs-dtt-66c2a5?style=for-the-badge&labelColor=555555&logo=docs.rs" alt="Docs.rs" /></a>
   <a href="https://codecov.io/gh/sebastienrousseau/dtt"><img src="https://img.shields.io/codecov/c/github/sebastienrousseau/dtt?style=for-the-badge&logo=codecov" alt="Coverage" /></a>
-  <a href="https://lib.rs/crates/dtt"><img src="https://img.shields.io/badge/lib.rs-v0.0.14-orange.svg?style=for-the-badge" alt="lib.rs" /></a>
+  <a href="https://lib.rs/crates/dtt"><img src="https://img.shields.io/badge/lib.rs-v0.0.15-orange.svg?style=for-the-badge" alt="lib.rs" /></a>
 </p>
 
 ---
@@ -44,7 +44,7 @@ Or add to `Cargo.toml`:
 
 ```toml
 [dependencies]
-dtt = "0.0.14"
+dtt = "0.0.15"
 ```
 
 ### Prerequisites
@@ -122,13 +122,14 @@ Most datetime libraries silently produce wrong answers in surprising places. DTT
 
 | | |
 | :--- | :--- |
-| **Parsing** | RFC 3339 with offset, ISO 8601 date-only, custom format strings |
-| **Formatting** | RFC 3339, custom format descriptors |
+| **Parsing** | RFC 3339 with offset, RFC 2822, ISO 8601 calendar, week and ordinal dates, custom format strings |
+| **Formatting** | RFC 3339 (also allocation-free into a buffer), ISO 8601 week and ordinal dates, custom format descriptors |
 | **Validation** | Components, ranges, leap years, ISO 8601, time strings |
-| **Arithmetic** | `add_days`, `add_months`, `add_years` (overflow-checked) |
+| **Arithmetic** | `add_days`, `add_months`, `add_years` (overflow-checked), business days with pluggable holiday calendars |
 | **Comparisons** | `Eq`, `Ord`, `Hash` — all UTC-normalised |
+| **Ranges** | `DateTimeRange` with `contains`, `intersects`, `intersection`, `union`, `duration` |
 | **Calendar helpers** | `start_of_week`, `end_of_month`, `iso_week`, `iso_year` |
-| **Timezone support** | 22 disambiguated abbreviations + custom offsets |
+| **Timezone support** | 24 disambiguated abbreviations + custom offsets; IANA zones with DST behind `iana-tz` |
 | **Serialization** | `serde` round-trip via canonical RFC 3339 strings |
 | **Cross-platform** | macOS, Linux, WSL, Windows |
 
@@ -161,7 +162,32 @@ Common abbreviations are intentionally **disambiguated**. Bare codes like `EST`,
 
 For any other zone, use [`DateTime::new_with_custom_offset(hours, minutes)`](https://docs.rs/dtt/latest/dtt/datetime/struct.DateTime.html#method.new_with_custom_offset).
 
-> **Note:** DST is not handled automatically. Pick the appropriate code (e.g. `EDT` vs `EST_USA`) for the date range you care about.
+> **Note:** these short codes are fixed offsets; DST is not applied. Pick the appropriate code (e.g. `EDT` vs `EST_USA`) for the date range you care about, or enable the `iana-tz` feature below.
+
+### IANA timezones with DST (`iana-tz` feature)
+
+```toml
+dtt = { version = "0.0.15", features = ["iana-tz"] }
+```
+
+```rust
+# #[cfg(feature = "iana-tz")]
+# fn main() -> Result<(), dtt::error::DateTimeError> {
+use dtt::datetime::DateTime;
+
+let winter = DateTime::parse("2024-01-15T12:00:00Z")?.convert_to_iana("Europe/London")?;
+let summer = DateTime::parse("2024-07-15T12:00:00Z")?.convert_to_iana("Europe/London")?;
+assert_eq!(winter.format_rfc3339()?, "2024-01-15T12:00:00Z");
+assert_eq!(summer.format_rfc3339()?, "2024-07-15T13:00:00+01:00");
+let now_in_kolkata = DateTime::new_with_tz_iana("Asia/Kolkata")?;
+# let _ = now_in_kolkata;
+# Ok(())
+# }
+# #[cfg(not(feature = "iana-tz"))]
+# fn main() {}
+```
+
+The zone data is embedded (no filesystem access) and the feature is off by default. The DST rules are in [`docs/iana-dst-policy.md`](docs/iana-dst-policy.md).
 
 ---
 
@@ -196,6 +222,17 @@ let dt = DateTimeBuilder::new()
 let dt1 = DateTime::parse("2024-01-15T10:30:00Z")?;
 let dt2 = DateTime::parse("2024-01-15T10:30:00+05:30")?;
 let dt3 = DateTime::parse("2024-01-15")?;                  // date-only OK
+let week = DateTime::parse("2024-W03-1")?;                 // ISO week date
+let ord  = DateTime::parse("2024-015")?;                   // ISO ordinal date
+assert_eq!(week, dt3);
+assert_eq!(ord, dt3);
+assert_eq!(dt3.format_iso_week_date()?, "2024-W03-1");
+assert_eq!(dt3.format_iso_ordinal_date()?, "2024-015");
+
+// RFC 2822 (email / HTTP `Date:` headers); RFC zone names such as
+// `EST` are accepted here because RFC 2822 fixes their offsets.
+let mail = DateTime::parse_rfc2822("Mon, 15 Jan 2024 10:30:00 +0000")?;
+assert_eq!(mail, DateTime::parse_rfc2822("15 Jan 24 05:30:00 EST")?);
 
 let custom = DateTime::parse_custom_format(
     "15/01/2024 10:30",
@@ -222,6 +259,48 @@ let next_year = dt.add_years(1)?;
 let monday    = dt.start_of_week()?;
 let sunday    = dt.end_of_week()?;
 let last_day  = dt.end_of_month()?;
+# Ok::<(), AppError>(())
+```
+
+### Business Days
+
+```rust
+use dtt::prelude::*;
+
+/// Flags 2024-12-25 as a holiday.
+struct Christmas;
+impl HolidayCalendar for Christmas {
+    fn is_holiday(&self, dt: &DateTime) -> bool {
+        (dt.year(), dt.month() as u8, dt.day()) == (2024, 12, 25)
+    }
+}
+
+let fri = DateTime::parse("2024-01-12T09:00:00Z")?;
+assert_eq!(fri.next_business_day()?, DateTime::parse("2024-01-15T09:00:00Z")?);
+assert_eq!(fri.add_business_days(5)?, DateTime::parse("2024-01-19T09:00:00Z")?);
+
+let tue = DateTime::parse("2024-12-24T09:00:00Z")?;
+assert_eq!(tue.next_business_day_in(&Christmas)?, DateTime::parse("2024-12-26T09:00:00Z")?);
+# Ok::<(), AppError>(())
+```
+
+### Ranges
+
+```rust
+use dtt::prelude::*;
+
+let am = DateTimeRange::new(
+    DateTime::parse("2024-01-15T09:00:00Z")?,
+    DateTime::parse("2024-01-15T12:00:00Z")?,
+)?;
+let pm = DateTimeRange::new(
+    DateTime::parse("2024-01-15T12:00:00Z")?,
+    DateTime::parse("2024-01-15T17:00:00Z")?,
+)?;
+assert!(am.intersects(&pm));                     // bounds are inclusive
+assert!(am.contains(&DateTime::parse("2024-01-15T10:00:00Z")?));
+let day = am.union(&pm).ok_or(DateTimeError::InvalidRange)?;
+assert_eq!(day.duration(), time::Duration::hours(8));
 # Ok::<(), AppError>(())
 ```
 

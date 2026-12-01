@@ -7,8 +7,79 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.0.15] - Unreleased
 
+### Added
+
+- IANA timezones with DST behind the new opt-in `iana-tz` feature
+  (#115): `DateTime::new_with_tz_iana("Europe/London")` and
+  `DateTime::convert_to_iana(name)`. Zone data is the IANA database
+  (2026f) embedded by `tzdb_data` 0.2.6 as static `tz-rs` 0.7.3
+  values; nothing is read from the filesystem. Conversions start from
+  an instant, so they are never ambiguous; the policy (post-transition
+  offset at the transition instant) is in `docs/iana-dst-policy.md`.
+  Unknown names return `DateTimeError::InvalidTimezone`. With the
+  feature off (the default) neither crate is in the dependency graph.
+  Example: `cargo run --example iana_timezone --features iana-tz`.
+- Business-day arithmetic (#134): `is_business_day`,
+  `next_business_day`, `previous_business_day` and
+  `add_business_days(n)` skip weekends; each has an `_in(&calendar)`
+  variant taking a `dtt::business::HolidayCalendar` (one method,
+  `is_holiday`). `NoHolidays` is the zero-sized empty calendar. Dates
+  are judged in the value's own offset, the time of day is kept, and
+  walking past the supported date range returns
+  `DateTimeError::InvalidDate` instead of panicking.
+- `dtt::range::DateTimeRange` (also in the prelude), a closed range of
+  instants with `contains`, `intersects`, `intersection`, `union` and
+  `duration` (#132). Bounds are inclusive, like
+  `DateTime::is_within_range`, so ranges that touch at one instant
+  intersect. New error variant `DateTimeError::InvalidRange` for
+  `start > end`.
+- `DateTime::parse_rfc2822` for email and HTTP `Date:` headers
+  (#133), delegating to `time`'s `Rfc2822` parser: optional weekday,
+  two-digit obsolete years, and the RFC's fixed zone names (`UT`,
+  `GMT`, `EST`, `EDT`, `CST`, `CDT`, `MST`, `MDT`, `PST`, `PDT`). The
+  rustdoc explains why bare `EST` is accepted here but rejected by
+  `convert_to_tz`. Failures are `DateTimeError::InvalidFormat`.
+- `DateTime::format_iso_week_date` (`2021-W52-6`) and
+  `DateTime::format_iso_ordinal_date` (`2022-001`) (#135). Both use
+  the value's local date and parse back with `DateTime::parse`.
+  `DateTime::parse` already accepted week and ordinal dates through
+  `time`'s ISO 8601 parser; this release documents the forms and
+  their precedence and pins them with tests (invalid weeks such as
+  `2024-W54-1` and days such as `2024-400` are rejected).
+- `DateTime::format_rfc3339_into(&mut impl fmt::Write)` appends the
+  RFC 3339 form to a caller-owned buffer without allocating (#137).
+  The output is byte-identical to `format_rfc3339`, which is
+  unchanged. `tests/test_format_into_alloc.rs` counts allocations
+  with a global allocator and asserts zero over 1000 calls; criterion
+  bench `format_rfc3339_into` added. On an Apple A18 Pro it measures
+  12.6 ns against 15.4 ns for `format_rfc3339` (1.2x, short of the
+  2x the issue targets: most of the remaining time is the UTF-8 check
+  and the copy into the caller's buffer).
+
+### Changed
+
+- `make bench-check` (`tools/bench_regression.sh`) and a new
+  `Perf budget` CI job fail when the criterion mean of
+  `parse (RFC 3339)` exceeds 200 ns (#136). The parser itself is
+  unchanged: a hand-written byte-level fast path was built and
+  measured at about 4% faster than `time`'s parser on an Apple A18
+  Pro, within noise, so it was not kept.
+- Short timezone codes (`EST_USA`, `IST_INDIA`, ...) now resolve
+  through a `const` table instead of a `LazyLock<HashMap>`: no
+  hashing and no initialisation on first use (#138).
+  `new_with_tz` also shifts the Unix timestamp once instead of
+  building a UTC date and re-offsetting it. Every code resolves to the
+  same offset as before (`tests/test_tz_table.rs`). Criterion on an
+  Apple A18 Pro, Rust 1.100.0, median of three interleaved runs
+  against 0.0.14: `new_with_tz (EST_USA)` 54.4 ns -> 22.9 ns (-58%),
+  `convert_to_tz (EST_USA)` 22.3 ns -> 11.2 ns (-50%).
+
 ### Fixed
 
+- `test_sub_duration` and `test_add_negative_days` assumed the day
+  before the 1st is always the 31st, so they failed on the 1st of any
+  month after a 30-day month. They now derive the expected day from
+  `time::Date::previous_day`.
 - `dtt_is_valid_function!` failed to compile in any crate that did not
   itself depend on `pastey` (`cannot find pastey in the list of
   imported crates`): the macro named `::pastey`, which resolves in the
@@ -23,6 +94,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `taiki-e/install-action` 2.88.1 -> 2.90.6 in CI (Dependabot #158,
   #160).
 - `regex` 1.13.1 -> 1.13.2 (Dependabot #161).
+- `taiki-e/install-action` 2.90.6 -> 2.90.11 in CI (Dependabot #163).
+- New optional dependencies `tzdb_data` 0.2.6 and `tz-rs` 0.7.3, only
+  with the `iana-tz` feature; new dev-dependency `stats_alloc` 0.1.10
+  for the zero-allocation test.
+
+### CI
+
+- Coverage uses the shared workflow's `coverage-engine: llvm` (rustc
+  source-based coverage) instead of ptrace, which could count extra
+  lines after dependency-only changes.
 
 ## [0.0.14] - 2026-11-01
 

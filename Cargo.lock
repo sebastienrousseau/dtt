@@ -320,7 +320,7 @@ checksum = "6184e33543162437515c2e2b48714794e37845ec9851711914eec9d308f6ebe8"
 
 [[package]]
 name = "dtt"
-version = "0.0.14"
+version = "0.0.15"
 dependencies = [
  "assert_cmd",
  "criterion",
@@ -330,8 +330,11 @@ dependencies = [
  "serde",
  "serde_json",
  "serial_test",
+ "stats_alloc",
  "thiserror",
  "time",
+ "tz-rs",
+ "tzdb_data",
  "version_check",
 ]
 
@@ -970,6 +973,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "67b1b7a3b5fe4f1376887184045fcf45c69e92af734b7aaddc05fb777b6fbd03"
 
 [[package]]
+name = "stats_alloc"
+version = "0.1.10"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5c0e04424e733e69714ca1bbb9204c1a57f09f5493439520f9f68c132ad25eec"
+
+[[package]]
 name = "syn"
 version = "2.0.117"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1098,6 +1107,21 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "baa693a8032d7e1cada7d0041e96126df243179ff061456783ac7f12bda4744c"
 dependencies = [
  "winnow",
+]
+
+[[package]]
+name = "tz-rs"
+version = "0.7.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4fc6c929ffa10fb34f4a3c7e9a73620a83ef2e85e47f9ec3381b8289e6762f42"
+
+[[package]]
+name = "tzdb_data"
+version = "0.2.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "498ed89df79de653f44df5b436f3b0ae406defd3e1027c4e409532e76736d733"
+dependencies = [
+ "tz-rs",
 ]
 
 [[package]]

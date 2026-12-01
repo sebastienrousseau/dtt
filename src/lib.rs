@@ -87,6 +87,9 @@ pub use crate::error::AppError;
 #[doc(hidden)]
 pub use pastey as __pastey;
 
+/// Business-day arithmetic and the `HolidayCalendar` trait.
+pub mod business;
+
 /// Core datetime functionality and operations.
 ///
 /// This module contains the primary `DateTime` type and associated functionality
@@ -99,6 +102,10 @@ pub mod datetime;
 /// occur during datetime operations.
 pub mod error;
 
+/// Closed datetime ranges: containment, overlap, intersection and
+/// union.
+pub mod range;
+
 /// Macro definitions for common operations.
 ///
 /// Contains utility macros to simplify common datetime operations and reduce
@@ -109,8 +116,10 @@ pub mod macros;
 ///
 /// Provides a convenient way to import commonly used types with a single use statement.
 pub mod prelude {
+    pub use crate::business::{HolidayCalendar, NoHolidays};
     pub use crate::datetime::{DateTime, DateTimeBuilder};
     pub use crate::error::{AppError, DateTimeError};
+    pub use crate::range::DateTimeRange;
 }
 
 /// Runs the main library functionality with proper error handling.
