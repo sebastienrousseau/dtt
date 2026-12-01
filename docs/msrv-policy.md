@@ -49,7 +49,7 @@ timezone-offset table, which is already covered by the 1.89.0 floor.
 ```toml
 # In your project's Cargo.toml
 [dependencies]
-dtt = "0.0.14"           # constrained to >= 1.89
+dtt = "0.0.15"           # constrained to >= 1.89
 ```
 
 Or, to lock to the lowest verified-working toolchain:
