@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.0.15] - Unreleased
 
+### Added
+
+- `DateTime::format_rfc3339_into(&mut impl fmt::Write)` appends the
+  RFC 3339 form to a caller-owned buffer without allocating (#137).
+  The output is byte-identical to `format_rfc3339`, which is
+  unchanged. `tests/test_format_into_alloc.rs` counts allocations
+  with a global allocator and asserts zero over 1000 calls; criterion
+  bench `format_rfc3339_into` added. On an Apple A18 Pro it measures
+  12.6 ns against 15.4 ns for `format_rfc3339` (1.2x, short of the
+  2x the issue targets: most of the remaining time is the UTF-8 check
+  and the copy into the caller's buffer).
+
 ### Changed
 
 - Short timezone codes (`EST_USA`, `IST_INDIA`, ...) now resolve

@@ -199,6 +199,17 @@ fn bench_format_rfc3339(c: &mut Criterion) {
     });
 }
 
+fn bench_format_rfc3339_into(c: &mut Criterion) {
+    let dt = DateTime::default();
+    let mut buf = String::with_capacity(64);
+    let _ = c.bench_function("format_rfc3339_into", |b| {
+        b.iter(|| {
+            buf.clear();
+            black_box(&dt).format_rfc3339_into(&mut buf)
+        });
+    });
+}
+
 fn bench_format_custom(c: &mut Criterion) {
     let dt = DateTime::default();
     let fmt = black_box("[year]-[month]-[day]");
@@ -464,6 +475,7 @@ criterion_group!(
     bench_parse_custom_format,
     // Formatting
     bench_format_rfc3339,
+    bench_format_rfc3339_into,
     bench_format_custom,
     bench_format_time_in_timezone,
     // Arithmetic

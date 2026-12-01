@@ -57,6 +57,7 @@ use time::{
 // using `dtt::datetime::DateTimeBuilder`. The `validate` module hosts an
 // additional `impl DateTime { ... }` block and needs no re-export.
 mod builder;
+mod rfc3339;
 #[cfg(test)]
 mod tests;
 mod tz;

@@ -67,6 +67,13 @@ name = "dtt"
 path = "examples/dtt.rs"
 required-features = ["serde"]
 
+# Counts allocations process-wide, so it runs without the libtest
+# harness and its extra threads.
+[[test]]
+name = "test_format_into_alloc"
+path = "tests/test_format_into_alloc.rs"
+harness = false
+
 [profile.bench]
 debug = true
 
@@ -96,6 +103,9 @@ proptest = "1.5.0"
 regex = "1.12.3"
 serde_json = "1.0.143"
 serial_test = "3.5.0"
+# Counting global allocator for the zero-allocation test of
+# `format_rfc3339_into`; safe to use from code that forbids `unsafe`.
+stats_alloc = "0.1.10"
 
 # -----------------------------------------------------------------------------
 # Build Dependencies
