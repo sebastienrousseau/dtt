@@ -21,6 +21,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `make bench-check` (`tools/bench_regression.sh`) and a new
+  `Perf budget` CI job fail when the criterion mean of
+  `parse (RFC 3339)` exceeds 200 ns (#136). The parser itself is
+  unchanged: a hand-written byte-level fast path was built and
+  measured at about 4% faster than `time`'s parser on an Apple A18
+  Pro, within noise, so it was not kept.
 - Short timezone codes (`EST_USA`, `IST_INDIA`, ...) now resolve
   through a `const` table instead of a `LazyLock<HashMap>`: no
   hashing and no initialisation on first use (#138).
