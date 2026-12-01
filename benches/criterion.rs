@@ -179,6 +179,22 @@ fn bench_parse_iso_8601_date(c: &mut Criterion) {
     });
 }
 
+fn bench_iso_week_and_ordinal(c: &mut Criterion) {
+    let dt = DateTime::default();
+    let _ = c.bench_function("parse (ISO 8601 week date)", |b| {
+        b.iter(|| DateTime::parse(black_box("2024-W03-1")));
+    });
+    let _ = c.bench_function("parse (ISO 8601 ordinal date)", |b| {
+        b.iter(|| DateTime::parse(black_box("2024-015")));
+    });
+    let _ = c.bench_function("format_iso_week_date", |b| {
+        b.iter(|| black_box(&dt).format_iso_week_date());
+    });
+    let _ = c.bench_function("format_iso_ordinal_date", |b| {
+        b.iter(|| black_box(&dt).format_iso_ordinal_date());
+    });
+}
+
 fn bench_parse_custom_format(c: &mut Criterion) {
     let s = black_box("15/01/2024 10:30:00");
     let fmt =
@@ -472,6 +488,7 @@ criterion_group!(
     // Parsing
     bench_parse_rfc3339,
     bench_parse_iso_8601_date,
+    bench_iso_week_and_ordinal,
     bench_parse_custom_format,
     // Formatting
     bench_format_rfc3339,

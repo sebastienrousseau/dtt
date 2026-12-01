@@ -57,6 +57,7 @@ use time::{
 // using `dtt::datetime::DateTimeBuilder`. The `validate` module hosts an
 // additional `impl DateTime { ... }` block and needs no re-export.
 mod builder;
+mod iso8601;
 mod rfc3339;
 #[cfg(test)]
 mod tests;
@@ -500,19 +501,8 @@ impl DateTime {
             return true;
         }
 
-        // 2. Only accept date-only inputs that don't carry a time component.
-        // `time::Date::parse` with `Iso8601::DATE` is lenient with trailing
-        // `T<…>` content; gating on the absence of `T`/space prevents the
-        // validator from accepting strings the parser would reject.
-        if !input.contains('T') && !input.contains(' ') {
-            return Date::parse(
-                input,
-                &format_description::well_known::Iso8601::DATE,
-            )
-            .is_ok();
-        }
-
-        false
+        // 2. Date-only inputs, through the same helper as `parse`.
+        iso8601::parse_date_only(input).is_some()
     }
 
     /// Creates a `DateTime` instance from individual components.
@@ -654,7 +644,11 @@ impl DateTime {
 
     /// Parses a string representation of a date and time.
     ///
-    /// Supports both RFC 3339 and ISO 8601 formats.
+    /// Accepts, in this order of precedence: an RFC 3339 timestamp
+    /// (offset kept), then an ISO 8601 date-only form at midnight UTC:
+    /// calendar (`2024-01-15`), week (`2024-W03-1`) or ordinal
+    /// (`2024-015`). The date forms never overlap: a week date has a
+    /// `W` after the year and an ordinal date one 3-digit group.
     ///
     /// # Arguments
     ///
@@ -677,6 +671,9 @@ impl DateTime {
     /// let dt2 = DateTime::parse("2024-01-01");
     /// assert!(dt1.is_ok());
     /// assert!(dt2.is_ok());
+    ///
+    /// // Week date and ordinal date of 2024-01-15
+    /// assert_eq!(DateTime::parse("2024-W03-1"), DateTime::parse("2024-015"));
     /// ```
     ///
     /// # Errors
@@ -698,21 +695,12 @@ impl DateTime {
             });
         }
 
-        // Only try date-only parsing if no time component is present.
-        // This prevents silently truncating "2024-01-01T12:34:56" to midnight.
-        if !input.contains('T') && !input.contains(' ') {
-            if let Ok(date) = Date::parse(
-                input,
-                &format_description::well_known::Iso8601::DATE,
-            ) {
-                return Ok(Self {
-                    datetime: PrimitiveDateTime::new(
-                        date,
-                        Time::MIDNIGHT,
-                    ),
-                    offset: UtcOffset::UTC,
-                });
-            }
+        // Date-only forms (calendar, week, ordinal) at midnight UTC.
+        if let Some(date) = iso8601::parse_date_only(input) {
+            return Ok(Self {
+                datetime: PrimitiveDateTime::new(date, Time::MIDNIGHT),
+                offset: UtcOffset::UTC,
+            });
         }
 
         Err(DateTimeError::InvalidFormat)

@@ -122,8 +122,8 @@ Most datetime libraries silently produce wrong answers in surprising places. DTT
 
 | | |
 | :--- | :--- |
-| **Parsing** | RFC 3339 with offset, ISO 8601 date-only, custom format strings |
-| **Formatting** | RFC 3339, custom format descriptors |
+| **Parsing** | RFC 3339 with offset, ISO 8601 calendar, week and ordinal dates, custom format strings |
+| **Formatting** | RFC 3339 (also allocation-free into a buffer), ISO 8601 week and ordinal dates, custom format descriptors |
 | **Validation** | Components, ranges, leap years, ISO 8601, time strings |
 | **Arithmetic** | `add_days`, `add_months`, `add_years` (overflow-checked) |
 | **Comparisons** | `Eq`, `Ord`, `Hash` — all UTC-normalised |
@@ -196,6 +196,12 @@ let dt = DateTimeBuilder::new()
 let dt1 = DateTime::parse("2024-01-15T10:30:00Z")?;
 let dt2 = DateTime::parse("2024-01-15T10:30:00+05:30")?;
 let dt3 = DateTime::parse("2024-01-15")?;                  // date-only OK
+let week = DateTime::parse("2024-W03-1")?;                 // ISO week date
+let ord  = DateTime::parse("2024-015")?;                   // ISO ordinal date
+assert_eq!(week, dt3);
+assert_eq!(ord, dt3);
+assert_eq!(dt3.format_iso_week_date()?, "2024-W03-1");
+assert_eq!(dt3.format_iso_ordinal_date()?, "2024-015");
 
 let custom = DateTime::parse_custom_format(
     "15/01/2024 10:30",

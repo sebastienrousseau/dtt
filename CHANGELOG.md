@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `DateTime::format_iso_week_date` (`2021-W52-6`) and
+  `DateTime::format_iso_ordinal_date` (`2022-001`) (#135). Both use
+  the value's local date and parse back with `DateTime::parse`.
+  `DateTime::parse` already accepted week and ordinal dates through
+  `time`'s ISO 8601 parser; this release documents the forms and
+  their precedence and pins them with tests (invalid weeks such as
+  `2024-W54-1` and days such as `2024-400` are rejected).
 - `DateTime::format_rfc3339_into(&mut impl fmt::Write)` appends the
   RFC 3339 form to a caller-owned buffer without allocating (#137).
   The output is byte-identical to `format_rfc3339`, which is
