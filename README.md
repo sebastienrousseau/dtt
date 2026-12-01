@@ -129,7 +129,7 @@ Most datetime libraries silently produce wrong answers in surprising places. DTT
 | **Comparisons** | `Eq`, `Ord`, `Hash` — all UTC-normalised |
 | **Ranges** | `DateTimeRange` with `contains`, `intersects`, `intersection`, `union`, `duration` |
 | **Calendar helpers** | `start_of_week`, `end_of_month`, `iso_week`, `iso_year` |
-| **Timezone support** | 22 disambiguated abbreviations + custom offsets |
+| **Timezone support** | 24 disambiguated abbreviations + custom offsets; IANA zones with DST behind `iana-tz` |
 | **Serialization** | `serde` round-trip via canonical RFC 3339 strings |
 | **Cross-platform** | macOS, Linux, WSL, Windows |
 
@@ -162,7 +162,32 @@ Common abbreviations are intentionally **disambiguated**. Bare codes like `EST`,
 
 For any other zone, use [`DateTime::new_with_custom_offset(hours, minutes)`](https://docs.rs/dtt/latest/dtt/datetime/struct.DateTime.html#method.new_with_custom_offset).
 
-> **Note:** DST is not handled automatically. Pick the appropriate code (e.g. `EDT` vs `EST_USA`) for the date range you care about.
+> **Note:** these short codes are fixed offsets; DST is not applied. Pick the appropriate code (e.g. `EDT` vs `EST_USA`) for the date range you care about, or enable the `iana-tz` feature below.
+
+### IANA timezones with DST (`iana-tz` feature)
+
+```toml
+dtt = { version = "0.0.15", features = ["iana-tz"] }
+```
+
+```rust
+# #[cfg(feature = "iana-tz")]
+# fn main() -> Result<(), dtt::error::DateTimeError> {
+use dtt::datetime::DateTime;
+
+let winter = DateTime::parse("2024-01-15T12:00:00Z")?.convert_to_iana("Europe/London")?;
+let summer = DateTime::parse("2024-07-15T12:00:00Z")?.convert_to_iana("Europe/London")?;
+assert_eq!(winter.format_rfc3339()?, "2024-01-15T12:00:00Z");
+assert_eq!(summer.format_rfc3339()?, "2024-07-15T13:00:00+01:00");
+let now_in_kolkata = DateTime::new_with_tz_iana("Asia/Kolkata")?;
+# let _ = now_in_kolkata;
+# Ok(())
+# }
+# #[cfg(not(feature = "iana-tz"))]
+# fn main() {}
+```
+
+The zone data is embedded (no filesystem access) and the feature is off by default. The DST rules are in [`docs/iana-dst-policy.md`](docs/iana-dst-policy.md).
 
 ---
 

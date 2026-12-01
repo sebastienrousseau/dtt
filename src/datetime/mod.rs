@@ -57,6 +57,8 @@ use time::{
 // using `dtt::datetime::DateTimeBuilder`. The `validate` module hosts an
 // additional `impl DateTime { ... }` block and needs no re-export.
 mod builder;
+#[cfg(feature = "iana-tz")]
+mod iana;
 mod iso8601;
 mod rfc2822;
 mod rfc3339;

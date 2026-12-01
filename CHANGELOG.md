@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- IANA timezones with DST behind the new opt-in `iana-tz` feature
+  (#115): `DateTime::new_with_tz_iana("Europe/London")` and
+  `DateTime::convert_to_iana(name)`. Zone data is the IANA database
+  (2026f) embedded by `tzdb_data` 0.2.6 as static `tz-rs` 0.7.3
+  values; nothing is read from the filesystem. Conversions start from
+  an instant, so they are never ambiguous; the policy (post-transition
+  offset at the transition instant) is in `docs/iana-dst-policy.md`.
+  Unknown names return `DateTimeError::InvalidTimezone`. With the
+  feature off (the default) neither crate is in the dependency graph.
+  Example: `cargo run --example iana_timezone --features iana-tz`.
 - Business-day arithmetic (#134): `is_business_day`,
   `next_business_day`, `previous_business_day` and
   `add_business_days(n)` skip weekends; each has an `_in(&calendar)`

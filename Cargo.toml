@@ -63,6 +63,11 @@ harness = false
 # The `dtt` example exercises serde round-tripping; it can only build when
 # the `serde` feature is enabled. The other examples are feature-free.
 [[example]]
+name = "iana_timezone"
+path = "examples/iana_timezone.rs"
+required-features = ["iana-tz"]
+
+[[example]]
 name = "dtt"
 path = "examples/dtt.rs"
 required-features = ["serde"]
@@ -92,6 +97,11 @@ serde_json = { version = "1.0.143", optional = true }
 # `time`'s `serde` feature is only needed when our `serde` feature is on.
 time = { version = "0.3.47", default-features = false, features = ["formatting", "parsing"] }
 thiserror = "2.0.18"
+# IANA timezone database, only with the opt-in `iana-tz` feature:
+# `tzdb_data` embeds the compiled tz database as static `tz-rs` values,
+# so nothing is read from the filesystem at run time.
+tzdb_data = { version = "0.2.6", optional = true }
+tz-rs = { version = "0.7.3", default-features = false, optional = true }
 
 # -----------------------------------------------------------------------------
 # Dev-Dependencies
@@ -122,6 +132,9 @@ default = ["serde"]
 # Optional `serde`/`serde_json` support. Drops ~6 transitive crates when off.
 serde = ["dep:serde", "dep:serde_json", "time/serde"]
 bench = []
+# IANA timezone names with DST (`new_with_tz_iana`, `convert_to_iana`).
+# Off by default; adds `tzdb_data` and `tz-rs`.
+iana-tz = ["dep:tzdb_data", "dep:tz-rs"]
 
 # -----------------------------------------------------------------------------
 # Documentation Configuration

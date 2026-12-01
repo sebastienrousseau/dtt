@@ -446,6 +446,26 @@ fn bench_convert_to_tz(c: &mut Criterion) {
     });
 }
 
+#[cfg(feature = "iana-tz")]
+fn bench_convert_to_iana(c: &mut Criterion) {
+    // Two zones without DST, so the result does not depend on the date.
+    let dt =
+        DateTime::parse("2024-06-15T12:00:00+05:30").expect("fixed");
+    let _ = c.bench_function(
+        "convert_to_iana (Asia/Kolkata -> Asia/Tokyo)",
+        |b| {
+            b.iter(|| {
+                black_box(&dt).convert_to_iana(black_box("Asia/Tokyo"))
+            });
+        },
+    );
+}
+
+#[cfg(not(feature = "iana-tz"))]
+fn bench_convert_to_iana(_c: &mut Criterion) {
+    // Skipped when the `iana-tz` feature is off.
+}
+
 // ---------------------------------------------------------------------
 // Validators (batched — each is a few branches over `str::parse`)
 // ---------------------------------------------------------------------
@@ -561,6 +581,7 @@ criterion_group!(
     bench_range,
     // Timezone
     bench_convert_to_tz,
+    bench_convert_to_iana,
     // Validators
     bench_validators_all,
     // Free helpers
