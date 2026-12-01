@@ -239,6 +239,7 @@ mod tests {
                 DateTimeError::InvalidTimezone,
                 DateTimeError::InvalidDate,
                 DateTimeError::InvalidTime,
+                DateTimeError::InvalidRange,
             ] {
                 let s = serde_json::to_string(&variant)?;
                 let parsed: DateTimeError = serde_json::from_str(&s)?;
@@ -447,6 +448,7 @@ mod tests {
                 DateTimeError::InvalidTimezone,
                 DateTimeError::InvalidDate,
                 DateTimeError::InvalidTime,
+                DateTimeError::InvalidRange,
                 parse_error_mock, // Placeholder for ParseError
                 component_range_mock, // Placeholder for ComponentRange
             ];
@@ -471,6 +473,12 @@ mod tests {
                     }
                     DateTimeError::InvalidTime => {
                         assert_eq!(variant.to_string(), "Invalid time");
+                    }
+                    DateTimeError::InvalidRange => {
+                        assert_eq!(
+                            variant.to_string(),
+                            "Invalid range: start is after end"
+                        );
                     }
                     DateTimeError::ParseError(_) => {
                         assert!(variant

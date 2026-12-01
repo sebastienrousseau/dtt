@@ -99,6 +99,10 @@ pub mod datetime;
 /// occur during datetime operations.
 pub mod error;
 
+/// Closed datetime ranges: containment, overlap, intersection and
+/// union.
+pub mod range;
+
 /// Macro definitions for common operations.
 ///
 /// Contains utility macros to simplify common datetime operations and reduce
@@ -111,6 +115,7 @@ pub mod macros;
 pub mod prelude {
     pub use crate::datetime::{DateTime, DateTimeBuilder};
     pub use crate::error::{AppError, DateTimeError};
+    pub use crate::range::DateTimeRange;
 }
 
 /// Runs the main library functionality with proper error handling.

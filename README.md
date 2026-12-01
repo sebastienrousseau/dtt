@@ -127,6 +127,7 @@ Most datetime libraries silently produce wrong answers in surprising places. DTT
 | **Validation** | Components, ranges, leap years, ISO 8601, time strings |
 | **Arithmetic** | `add_days`, `add_months`, `add_years` (overflow-checked) |
 | **Comparisons** | `Eq`, `Ord`, `Hash` — all UTC-normalised |
+| **Ranges** | `DateTimeRange` with `contains`, `intersects`, `intersection`, `union`, `duration` |
 | **Calendar helpers** | `start_of_week`, `end_of_month`, `iso_week`, `iso_year` |
 | **Timezone support** | 22 disambiguated abbreviations + custom offsets |
 | **Serialization** | `serde` round-trip via canonical RFC 3339 strings |
@@ -233,6 +234,26 @@ let next_year = dt.add_years(1)?;
 let monday    = dt.start_of_week()?;
 let sunday    = dt.end_of_week()?;
 let last_day  = dt.end_of_month()?;
+# Ok::<(), AppError>(())
+```
+
+### Ranges
+
+```rust
+use dtt::prelude::*;
+
+let am = DateTimeRange::new(
+    DateTime::parse("2024-01-15T09:00:00Z")?,
+    DateTime::parse("2024-01-15T12:00:00Z")?,
+)?;
+let pm = DateTimeRange::new(
+    DateTime::parse("2024-01-15T12:00:00Z")?,
+    DateTime::parse("2024-01-15T17:00:00Z")?,
+)?;
+assert!(am.intersects(&pm));                     // bounds are inclusive
+assert!(am.contains(&DateTime::parse("2024-01-15T10:00:00Z")?));
+let day = am.union(&pm).ok_or(DateTimeError::InvalidRange)?;
+assert_eq!(day.duration(), time::Duration::hours(8));
 # Ok::<(), AppError>(())
 ```
 

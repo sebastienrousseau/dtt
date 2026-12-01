@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `dtt::range::DateTimeRange` (also in the prelude), a closed range of
+  instants with `contains`, `intersects`, `intersection`, `union` and
+  `duration` (#132). Bounds are inclusive, like
+  `DateTime::is_within_range`, so ranges that touch at one instant
+  intersect. New error variant `DateTimeError::InvalidRange` for
+  `start > end`.
 - `DateTime::parse_rfc2822` for email and HTTP `Date:` headers
   (#133), delegating to `time`'s `Rfc2822` parser: optional weekday,
   two-digit obsolete years, and the RFC's fixed zone names (`UT`,

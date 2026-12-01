@@ -14,6 +14,7 @@ use criterion::{criterion_group, criterion_main, Criterion};
 use dtt::datetime::{
     days_in_month, is_leap_year, DateTime, DateTimeBuilder,
 };
+use dtt::range::DateTimeRange;
 use std::hint::black_box;
 use time::{Duration, UtcOffset};
 
@@ -392,6 +393,28 @@ fn bench_duration_since(c: &mut Criterion) {
     });
 }
 
+fn bench_range(c: &mut Criterion) {
+    let a = DateTime::default();
+    let b_ = a.add_days(2).expect("fixed");
+    let mid = a.add_days(1).expect("fixed");
+    let c_ = a.add_days(3).expect("fixed");
+    let r1 = DateTimeRange::new(a, b_).expect("ordered");
+    let r2 = DateTimeRange::new(mid, c_).expect("ordered");
+    let _ = c.bench_function("DateTimeRange::new", |bencher| {
+        bencher
+            .iter(|| DateTimeRange::new(black_box(a), black_box(b_)));
+    });
+    let _ = c.bench_function("DateTimeRange contains", |bencher| {
+        bencher.iter(|| black_box(&r1).contains(black_box(&mid)));
+    });
+    let _ = c.bench_function("DateTimeRange intersection", |bencher| {
+        bencher.iter(|| black_box(&r1).intersection(black_box(&r2)));
+    });
+    let _ = c.bench_function("DateTimeRange union", |bencher| {
+        bencher.iter(|| black_box(&r1).union(black_box(&r2)));
+    });
+}
+
 fn bench_is_within_range(c: &mut Criterion) {
     let mid = DateTime::default();
     let lo = mid.add_days(-1).expect("fixed");
@@ -523,6 +546,7 @@ criterion_group!(
     bench_compare,
     bench_duration_since,
     bench_is_within_range,
+    bench_range,
     // Timezone
     bench_convert_to_tz,
     // Validators

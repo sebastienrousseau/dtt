@@ -66,6 +66,10 @@ pub enum DateTimeError {
     #[error("Invalid time")]
     InvalidTime,
 
+    /// A range's start is later than its end.
+    #[error("Invalid range: start is after end")]
+    InvalidRange,
+
     /// An error occurred while parsing the date/time string.
     #[error("Parsing error")]
     ParseError(#[from] Parse),
@@ -113,6 +117,9 @@ impl Serialize for DateTimeError {
             Self::InvalidTime => {
                 serializer.serialize_str("InvalidTime")
             }
+            Self::InvalidRange => {
+                serializer.serialize_str("InvalidRange")
+            }
             Self::ParseError(_) => {
                 serializer.serialize_str("ParseError")
             }
@@ -145,6 +152,7 @@ impl<'de> Deserialize<'de> for DateTimeError {
             "InvalidTimezone" => Ok(Self::InvalidTimezone),
             "InvalidDate" => Ok(Self::InvalidDate),
             "InvalidTime" => Ok(Self::InvalidTime),
+            "InvalidRange" => Ok(Self::InvalidRange),
             "ParseError" => Err(serde::de::Error::custom(
                 "Cannot deserialize ParseError directly",
             )),
@@ -158,6 +166,7 @@ impl<'de> Deserialize<'de> for DateTimeError {
                     "InvalidTimezone",
                     "InvalidDate",
                     "InvalidTime",
+                    "InvalidRange",
                     "ParseError",
                     "ComponentRange",
                 ],
