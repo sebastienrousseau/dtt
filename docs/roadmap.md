@@ -18,6 +18,10 @@ milestone that names the target release:
 | [`v0.0.15`](https://github.com/sebastienrousseau/dtt/milestone/5) | ISO 8601 extended formats (week-date, ordinal-date) | [#135](https://github.com/sebastienrousseau/dtt/issues/135) |
 | [`v0.0.16`](https://github.com/sebastienrousseau/dtt/milestone/6) | Performance pass | [#136](https://github.com/sebastienrousseau/dtt/issues/136), [#137](https://github.com/sebastienrousseau/dtt/issues/137), [#138](https://github.com/sebastienrousseau/dtt/issues/138) |
 
+All eight items above (#115, #132 to #138) were implemented together
+in the `v0.0.15` release branch; the CHANGELOG records, per issue, what
+shipped and which performance targets were measured as met.
+
 Each linked issue carries a user story, ≥ 5 acceptance criteria, and a
 Definition-of-Done checklist. See
 [`.github/ISSUE_TEMPLATE/feature.md`](../.github/ISSUE_TEMPLATE/feature.md)

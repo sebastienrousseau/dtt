@@ -76,6 +76,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `test_sub_duration` and `test_add_negative_days` assumed the day
+  before the 1st is always the 31st, so they failed on the 1st of any
+  month after a 30-day month. They now derive the expected day from
+  `time::Date::previous_day`.
 - `dtt_is_valid_function!` failed to compile in any crate that did not
   itself depend on `pastey` (`cannot find pastey in the list of
   imported crates`): the macro named `::pastey`, which resolves in the
@@ -90,6 +94,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `taiki-e/install-action` 2.88.1 -> 2.90.6 in CI (Dependabot #158,
   #160).
 - `regex` 1.13.1 -> 1.13.2 (Dependabot #161).
+- `taiki-e/install-action` 2.90.6 -> 2.90.11 in CI (Dependabot #163).
+- New optional dependencies `tzdb_data` 0.2.6 and `tz-rs` 0.7.3, only
+  with the `iana-tz` feature; new dev-dependency `stats_alloc` 0.1.10
+  for the zero-allocation test.
+
+### CI
+
+- Coverage uses the shared workflow's `coverage-engine: llvm` (rustc
+  source-based coverage) instead of ptrace, which could count extra
+  lines after dependency-only changes.
 
 ## [0.0.14] - 2026-11-01
 
