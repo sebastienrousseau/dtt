@@ -195,6 +195,13 @@ fn bench_iso_week_and_ordinal(c: &mut Criterion) {
     });
 }
 
+fn bench_parse_rfc2822(c: &mut Criterion) {
+    let s = black_box("Mon, 15 Jan 2024 10:30:00 +0000");
+    let _ = c.bench_function("parse_rfc2822", |b| {
+        b.iter(|| DateTime::parse_rfc2822(s));
+    });
+}
+
 fn bench_parse_custom_format(c: &mut Criterion) {
     let s = black_box("15/01/2024 10:30:00");
     let fmt =
@@ -489,6 +496,7 @@ criterion_group!(
     bench_parse_rfc3339,
     bench_parse_iso_8601_date,
     bench_iso_week_and_ordinal,
+    bench_parse_rfc2822,
     bench_parse_custom_format,
     // Formatting
     bench_format_rfc3339,

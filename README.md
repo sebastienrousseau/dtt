@@ -122,7 +122,7 @@ Most datetime libraries silently produce wrong answers in surprising places. DTT
 
 | | |
 | :--- | :--- |
-| **Parsing** | RFC 3339 with offset, ISO 8601 calendar, week and ordinal dates, custom format strings |
+| **Parsing** | RFC 3339 with offset, RFC 2822, ISO 8601 calendar, week and ordinal dates, custom format strings |
 | **Formatting** | RFC 3339 (also allocation-free into a buffer), ISO 8601 week and ordinal dates, custom format descriptors |
 | **Validation** | Components, ranges, leap years, ISO 8601, time strings |
 | **Arithmetic** | `add_days`, `add_months`, `add_years` (overflow-checked) |
@@ -202,6 +202,11 @@ assert_eq!(week, dt3);
 assert_eq!(ord, dt3);
 assert_eq!(dt3.format_iso_week_date()?, "2024-W03-1");
 assert_eq!(dt3.format_iso_ordinal_date()?, "2024-015");
+
+// RFC 2822 (email / HTTP `Date:` headers); RFC zone names such as
+// `EST` are accepted here because RFC 2822 fixes their offsets.
+let mail = DateTime::parse_rfc2822("Mon, 15 Jan 2024 10:30:00 +0000")?;
+assert_eq!(mail, DateTime::parse_rfc2822("15 Jan 24 05:30:00 EST")?);
 
 let custom = DateTime::parse_custom_format(
     "15/01/2024 10:30",

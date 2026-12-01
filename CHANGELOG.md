@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `DateTime::parse_rfc2822` for email and HTTP `Date:` headers
+  (#133), delegating to `time`'s `Rfc2822` parser: optional weekday,
+  two-digit obsolete years, and the RFC's fixed zone names (`UT`,
+  `GMT`, `EST`, `EDT`, `CST`, `CDT`, `MST`, `MDT`, `PST`, `PDT`). The
+  rustdoc explains why bare `EST` is accepted here but rejected by
+  `convert_to_tz`. Failures are `DateTimeError::InvalidFormat`.
 - `DateTime::format_iso_week_date` (`2021-W52-6`) and
   `DateTime::format_iso_ordinal_date` (`2022-001`) (#135). Both use
   the value's local date and parse back with `DateTime::parse`.

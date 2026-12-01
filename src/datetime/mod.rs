@@ -58,6 +58,7 @@ use time::{
 // additional `impl DateTime { ... }` block and needs no re-export.
 mod builder;
 mod iso8601;
+mod rfc2822;
 mod rfc3339;
 #[cfg(test)]
 mod tests;
