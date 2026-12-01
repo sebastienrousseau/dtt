@@ -43,12 +43,10 @@ use crate::error::DateTimeError;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use std::{
     cmp::Ordering,
-    collections::HashMap,
     fmt,
     hash::{Hash, Hasher},
     ops::{Add, Sub},
     str::FromStr,
-    sync::LazyLock,
 };
 use time::{
     format_description, Date, Duration, Month, OffsetDateTime,
@@ -61,6 +59,7 @@ use time::{
 mod builder;
 #[cfg(test)]
 mod tests;
+mod tz;
 mod validate;
 
 pub use builder::DateTimeBuilder;
@@ -139,141 +138,6 @@ impl<'de> Deserialize<'de> for DateTime {
     }
 }
 
-/// Static mapping of timezone abbreviations to their `UtcOffset`.
-///
-/// # Note
-///
-/// This is not an exhaustive list of timezones. It is a convenient subset
-/// for demonstration purposes. Real-world usage might integrate a
-/// more robust timezone library or database.
-///
-/// ## Disambiguation
-///
-/// Several common abbreviations refer to multiple zones in the real world.
-/// To avoid silent wrong-answer bugs, ambiguous bare codes (`IST`, `CST`,
-/// `EST`) are **not** accepted; callers must use an explicit suffixed form:
-///
-/// | Abbreviation | Resolves to |
-/// |--------------|-------------|
-/// | `IST_INDIA`   | +05:30 (Indian Standard Time) |
-/// | `IST_IRELAND` | +01:00 (Irish Standard Time) |
-/// | `IST_ISRAEL`  | +02:00 (Israel Standard Time) |
-/// | `CST_USA`     | -06:00 (US Central Standard Time) |
-/// | `CST_CHINA`   | +08:00 (China Standard Time) |
-/// | `EST_USA`     | -05:00 (US Eastern Standard Time) |
-/// | `EST_AUS`     | +10:00 (Australian Eastern Standard Time) |
-///
-/// `WADT` (which historically meant Western Australia DST) is not exposed
-/// because its `+08:45` offset corresponds to `ACWST` (Australian Central
-/// Western Standard Time); use `ACWST` instead.
-static TIMEZONE_OFFSETS: LazyLock<
-    HashMap<&'static str, Result<UtcOffset, DateTimeError>>,
-> = LazyLock::new(|| {
-    let mut m = HashMap::new();
-    let _ = m.insert("UTC", Ok(UtcOffset::UTC));
-    let _ = m.insert("GMT", Ok(UtcOffset::UTC));
-
-    // North American time zones (USA)
-    let _ = m.insert(
-        "EST_USA",
-        UtcOffset::from_hms(-5, 0, 0).map_err(DateTimeError::from),
-    );
-    let _ = m.insert(
-        "EDT",
-        UtcOffset::from_hms(-4, 0, 0).map_err(DateTimeError::from),
-    );
-    let _ = m.insert(
-        "CST_USA",
-        UtcOffset::from_hms(-6, 0, 0).map_err(DateTimeError::from),
-    );
-    let _ = m.insert(
-        "CDT",
-        UtcOffset::from_hms(-5, 0, 0).map_err(DateTimeError::from),
-    );
-    let _ = m.insert(
-        "MST",
-        UtcOffset::from_hms(-7, 0, 0).map_err(DateTimeError::from),
-    );
-    let _ = m.insert(
-        "MDT",
-        UtcOffset::from_hms(-6, 0, 0).map_err(DateTimeError::from),
-    );
-    let _ = m.insert(
-        "PST",
-        UtcOffset::from_hms(-8, 0, 0).map_err(DateTimeError::from),
-    );
-    let _ = m.insert(
-        "PDT",
-        UtcOffset::from_hms(-7, 0, 0).map_err(DateTimeError::from),
-    );
-
-    // European time zones
-    let _ = m.insert(
-        "CET",
-        UtcOffset::from_hms(1, 0, 0).map_err(DateTimeError::from),
-    );
-    let _ = m.insert(
-        "CEST",
-        UtcOffset::from_hms(2, 0, 0).map_err(DateTimeError::from),
-    );
-    let _ = m.insert(
-        "EET",
-        UtcOffset::from_hms(2, 0, 0).map_err(DateTimeError::from),
-    );
-    let _ = m.insert(
-        "EEST",
-        UtcOffset::from_hms(3, 0, 0).map_err(DateTimeError::from),
-    );
-    let _ = m.insert(
-        "IST_IRELAND",
-        UtcOffset::from_hms(1, 0, 0).map_err(DateTimeError::from),
-    );
-
-    // Middle East time zones
-    let _ = m.insert(
-        "IST_ISRAEL",
-        UtcOffset::from_hms(2, 0, 0).map_err(DateTimeError::from),
-    );
-
-    // Asian time zones
-    let _ = m.insert(
-        "JST",
-        UtcOffset::from_hms(9, 0, 0).map_err(DateTimeError::from),
-    );
-    let _ = m.insert(
-        "IST_INDIA",
-        UtcOffset::from_hms(5, 30, 0).map_err(DateTimeError::from),
-    );
-    let _ = m.insert(
-        "CST_CHINA",
-        UtcOffset::from_hms(8, 0, 0).map_err(DateTimeError::from),
-    );
-    let _ = m.insert(
-        "HKT",
-        UtcOffset::from_hms(8, 0, 0).map_err(DateTimeError::from),
-    );
-
-    // Australian time zones
-    let _ = m.insert(
-        "EST_AUS",
-        UtcOffset::from_hms(10, 0, 0).map_err(DateTimeError::from),
-    );
-    let _ = m.insert(
-        "AEDT",
-        UtcOffset::from_hms(11, 0, 0).map_err(DateTimeError::from),
-    );
-    let _ = m.insert(
-        "AEST",
-        UtcOffset::from_hms(10, 0, 0).map_err(DateTimeError::from),
-    );
-    let _ = m.insert(
-        "ACWST",
-        UtcOffset::from_hms(8, 45, 0).map_err(DateTimeError::from),
-    );
-
-    m
-});
-
 // -----------------------------------------------------------------------------
 // Core Implementations
 // -----------------------------------------------------------------------------
@@ -308,6 +172,21 @@ impl DateTime {
     ///
     /// * `tz` - A timezone abbreviation (e.g., "UTC", "`EST_USA`", "PST")
     ///
+    /// # Supported codes
+    ///
+    /// Ambiguous bare codes (`EST`, `CST`, `IST`, `WADT`) are rejected.
+    ///
+    /// | Code | Offset | Code | Offset |
+    /// |------|-------:|------|-------:|
+    /// | `UTC`, `GMT` | +00:00 | `CET`, `IST_IRELAND` | +01:00 |
+    /// | `EST_USA`, `CDT` | -05:00 | `CEST`, `EET`, `IST_ISRAEL` | +02:00 |
+    /// | `EDT` | -04:00 | `EEST` | +03:00 |
+    /// | `CST_USA`, `MDT` | -06:00 | `IST_INDIA` | +05:30 |
+    /// | `MST`, `PDT` | -07:00 | `CST_CHINA`, `HKT` | +08:00 |
+    /// | `PST` | -08:00 | `ACWST` | +08:45 |
+    /// | `JST` | +09:00 | `EST_AUS`, `AEST` | +10:00 |
+    /// | `AEDT` | +11:00 | | |
+    ///
     /// # Returns
     ///
     /// Returns a `Result` containing either the new `DateTime` instance or a `DateTimeError`
@@ -329,21 +208,11 @@ impl DateTime {
     /// Returns a `DateTimeError` if the timezone is invalid.
     ///
     pub fn new_with_tz(tz: &str) -> Result<Self, DateTimeError> {
-        let offset = TIMEZONE_OFFSETS
-            .get(tz)
-            .ok_or(DateTimeError::InvalidTimezone)?
-            .as_ref()
-            .map_err(Clone::clone)?;
-
-        let now_utc = OffsetDateTime::now_utc();
-        let now_local = now_utc.to_offset(*offset);
-
+        let offset =
+            tz::lookup(tz).ok_or(DateTimeError::InvalidTimezone)?;
         Ok(Self {
-            datetime: PrimitiveDateTime::new(
-                now_local.date(),
-                now_local.time(),
-            ),
-            offset: *offset,
+            datetime: tz::now_in(offset),
+            offset,
         })
     }
 
@@ -1026,22 +895,19 @@ impl DateTime {
         &self,
         new_tz: &str,
     ) -> Result<Self, DateTimeError> {
-        let new_offset = TIMEZONE_OFFSETS
-            .get(new_tz)
-            .ok_or(DateTimeError::InvalidTimezone)?
-            .as_ref()
-            .map_err(Clone::clone)?;
+        let new_offset =
+            tz::lookup(new_tz).ok_or(DateTimeError::InvalidTimezone)?;
 
         let datetime_with_offset =
             self.datetime.assume_offset(self.offset);
-        let new_datetime = datetime_with_offset.to_offset(*new_offset);
+        let new_datetime = datetime_with_offset.to_offset(new_offset);
 
         Ok(Self {
             datetime: PrimitiveDateTime::new(
                 new_datetime.date(),
                 new_datetime.time(),
             ),
-            offset: *new_offset,
+            offset: new_offset,
         })
     }
 

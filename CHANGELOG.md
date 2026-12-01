@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.0.15] - Unreleased
 
+### Changed
+
+- Short timezone codes (`EST_USA`, `IST_INDIA`, ...) now resolve
+  through a `const` table instead of a `LazyLock<HashMap>`: no
+  hashing and no initialisation on first use (#138).
+  `new_with_tz` also shifts the Unix timestamp once instead of
+  building a UTC date and re-offsetting it. Every code resolves to the
+  same offset as before (`tests/test_tz_table.rs`). Criterion on an
+  Apple A18 Pro, Rust 1.100.0, median of three interleaved runs
+  against 0.0.14: `new_with_tz (EST_USA)` 54.4 ns -> 22.9 ns (-58%),
+  `convert_to_tz (EST_USA)` 22.3 ns -> 11.2 ns (-50%).
+
 ### Fixed
 
 - `dtt_is_valid_function!` failed to compile in any crate that did not

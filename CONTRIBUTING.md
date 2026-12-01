@@ -48,7 +48,7 @@ Platform notes:
 - **Linux / WSL:** the `curl ... | sh` command above works unchanged.
 - **Windows:** download `rustup-init.exe` from [rustup.rs](https://rustup.rs/).
 
-If your `cargo build` fails with a `LazyLock` error, run `rustup update stable`.
+If `cargo build` reports that `dtt` requires a newer Rust, run `rustup update stable`.
 
 ### Optional: install the signed-commit pre-commit hook
 

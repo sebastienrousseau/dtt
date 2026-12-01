@@ -41,8 +41,8 @@ dependency**, currently `time`:
 - No earlier `time` release contains the security fix; downgrading
   would reintroduce the vulnerability.
 
-`dtt` also relies on `std::sync::LazyLock` (stable since 1.80.0) for the
-timezone-offset table, which is already covered by the 1.89.0 floor.
+The short-code timezone table no longer uses `std::sync::LazyLock`
+(it is a `const` table since 0.0.15), so it adds no floor of its own.
 
 ## How a downstream user pins to a known-good MSRV
 
