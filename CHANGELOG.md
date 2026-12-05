@@ -16,6 +16,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   allows rustdoc's inline scripts by hash, and a noindex 404 page served
   with status 404.
 
+### Security
+
+- `Cargo.lock`: `pin-project-lite` 0.2.17 to 0.2.19 (dev dependency, via
+  `serial_test`); 0.2.15 to 0.2.18 were yanked, which failed cargo-audit.
+
 ## [0.0.15] - 2026-12-01
 
 ### Breaking
