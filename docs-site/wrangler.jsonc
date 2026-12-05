@@ -1,0 +1,27 @@
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+
+// Serves the API documentation that tools/docs-site.sh and
+// tools/workers-site.sh build into target/doc from Cloudflare Workers
+// static assets, with no Worker script. The top level deploys a preview
+// to workers.dev only; the production environment takes over
+// doc.dttlib.com. rustdoc links files by name, so html_handling is none
+// and target/doc/_redirects sends directory URLs to their index.html.
+{
+  "name": "dtt-docs-preview",
+  "compatibility_date": "2026-11-30",
+  "assets": {
+    "directory": "../target/doc",
+    "html_handling": "none",
+    "not_found_handling": "404-page"
+  },
+  "send_metrics": false,
+  "workers_dev": true,
+  "preview_urls": false,
+  "env": {
+    "production": {
+      "name": "dtt-docs",
+      "workers_dev": false,
+      "routes": [{ "pattern": "doc.dttlib.com/*", "zone_name": "dttlib.com" }]
+    }
+  }
+}

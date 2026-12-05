@@ -9,3 +9,6 @@ build
 Icon?
 src/.DS_Store
 tarpaulin-report.html
+
+# Wrangler state (docs-site/wrangler.jsonc)
+.wrangler/
