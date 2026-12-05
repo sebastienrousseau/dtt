@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The API documentation at <https://doc.dttlib.com> is served from
+  Cloudflare Workers instead of GitHub Pages (`docs-site/wrangler.jsonc`).
+  `tools/workers-site.sh` adds 301 redirects from `/`, `/dtt` and
+  directory URLs, security headers with a Content-Security-Policy that
+  allows rustdoc's inline scripts by hash, and a noindex 404 page served
+  with status 404.
+
 ## [0.0.15] - 2026-12-01
 
 ### Breaking
