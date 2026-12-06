@@ -1,11 +1,11 @@
-# Builds the API documentation served at https://doc.dttlib.com and
+# Builds the API documentation served at https://docs.dttlib.com and
 # serves it from Cloudflare Workers static assets
 # (docs-site/wrangler.jsonc).
 #
 # tools/docs-site.sh runs `cargo doc --no-deps` for this crate only,
 # then adds robots.txt, sitemap.xml and canonical links, and checks
 # them; tools/workers-site.sh adds the redirects, security headers and
-# 404 page. main deploys production on doc.dttlib.com, a pushed feat/**
+# 404 page. main deploys production on docs.dttlib.com, a pushed feat/**
 # branch the workers.dev preview, and a pull request dry-runs both.
 #
 # This replaces two deployers: the shared docs job in ci.yml, which
@@ -100,7 +100,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx --yes "wrangler@${WRANGLER_VERSION}" deploy --env=""
-      - name: Deploy production (doc.dttlib.com)
+      - name: Deploy production (docs.dttlib.com)
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         working-directory: docs-site
         env:

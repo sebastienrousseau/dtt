@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0 OR MIT
 #
-# Build the API documentation site served at https://doc.dttlib.com.
+# Build the API documentation site served at https://docs.dttlib.com.
 #
 # Runs rustdoc for this crate only (--no-deps), then adds what a search
 # engine needs to index the current pages and forget old ones:
@@ -19,7 +19,7 @@
 #
 # Usage: tools/docs-site.sh [--check-only]
 # Environment:
-#   DOCS_BASE_URL  site origin (default https://doc.dttlib.com)
+#   DOCS_BASE_URL  site origin (default https://docs.dttlib.com)
 #   DOCS_OUT       rustdoc output directory (default target/doc)
 
 set -euo pipefail
@@ -27,7 +27,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 readonly CRATE="dtt"
-readonly BASE_URL="${DOCS_BASE_URL:-https://doc.dttlib.com}"
+readonly BASE_URL="${DOCS_BASE_URL:-https://docs.dttlib.com}"
 readonly OUT="${DOCS_OUT:-target/doc}"
 
 fail() {
