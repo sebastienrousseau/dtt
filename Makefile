@@ -14,7 +14,7 @@ help:
 	@echo "  make fmt           cargo fmt"
 	@echo "  make fmt-check     cargo fmt --check"
 	@echo "  make doc           cargo doc --no-deps --open"
-	@echo "  make docs-site     Build doc.dttlib.com (robots, sitemap, canonical)"
+	@echo "  make docs-site     Build docs.dttlib.com (robots, sitemap, canonical)"
 	@echo "  make bench         cargo bench"
 	@echo "  make bench-check   Fail if parse (RFC 3339) exceeds 200 ns"
 	@echo "  make example       cargo run --example dtt"

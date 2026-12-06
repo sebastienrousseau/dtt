@@ -22,7 +22,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 readonly CRATE="dtt"
-readonly DOMAIN="doc.dttlib.com"
+readonly DOMAIN="docs.dttlib.com"
 readonly OUT="${DOCS_OUT:-target/doc}"
 
 fail() {
