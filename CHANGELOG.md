@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `.github/workflows/release.yml` publishes to crates.io when an
+  annotated `vX.Y.Z` tag matching `Cargo.toml` is pushed. It
+  authenticates with crates.io Trusted Publishing (OIDC), so no
+  long-lived registry token is stored or used, and it skips a version
+  already on crates.io so a re-run is harmless.
+
 ### Changed
 
 - The API documentation at <https://doc.dttlib.com> is served from
