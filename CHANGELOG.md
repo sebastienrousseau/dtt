@@ -27,6 +27,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   host every project's documentation now uses; canonical URLs, the
   sitemap and the Worker route follow. doc.dttlib.com answers with a 301
   to the same path on docs.dttlib.com.
+- CI calls the shared `sebastienrousseau/pipelines` workflows pinned to
+  the v0.0.6 commit SHA instead of `@main`, so a push to pipelines no
+  longer changes this repository's CI without review; Dependabot moves
+  the pin.
 
 ### Security
 
