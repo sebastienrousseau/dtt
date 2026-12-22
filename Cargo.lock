@@ -1117,9 +1117,9 @@ checksum = "4fc6c929ffa10fb34f4a3c7e9a73620a83ef2e85e47f9ec3381b8289e6762f42"
 
 [[package]]
 name = "tzdb_data"
-version = "0.2.6"
+version = "0.2.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "498ed89df79de653f44df5b436f3b0ae406defd3e1027c4e409532e76736d733"
+checksum = "019648bb864b8f7e22ebe2403473626ecfebdd9c8f8af46be3879898611e1012"
 dependencies = [
  "tz-rs",
 ]
