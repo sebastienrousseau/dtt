@@ -3,13 +3,13 @@
 # Works identically on macOS, Linux, and WSL with any POSIX-compliant `make`.
 # Run `make help` for the command list.
 
-.PHONY: help all build test lint fmt fmt-check doc bench bench-check example verify coverage audit docs-site sbom clean install-hooks check-deps
+.PHONY: gates help all build test lint fmt fmt-check doc bench bench-check example verify coverage audit docs-site sbom clean install-hooks check-deps
 
 help:
 	@echo "DTT — common tasks (works on macOS, Linux, WSL)"
 	@echo ""
-	@echo "  make build         Build the library and binary"
-	@echo "  make test          Run all tests (240+)"
+	@echo "  make build         Build the library"
+	@echo "  make test          Run all tests"
 	@echo "  make lint          cargo clippy --all-targets -- -D warnings"
 	@echo "  make fmt           cargo fmt"
 	@echo "  make fmt-check     cargo fmt --check"
@@ -18,7 +18,8 @@ help:
 	@echo "  make bench         cargo bench"
 	@echo "  make bench-check   Fail if parse (RFC 3339) exceeds 200 ns"
 	@echo "  make example       cargo run --example dtt"
-	@echo "  make verify        fmt-check + lint + test (PR-ready gate)"
+	@echo "  make verify        fmt-check + lint + test + gates (PR-ready gate)"
+	@echo "  make gates         Complexity, dependencies, README, Markdown"
 	@echo "  make coverage      Run cargo llvm-cov and print summary"
 	@echo "  make audit         Run cargo-audit against RustSec database"
 	@echo "  make sbom          Generate CycloneDX SBOM at dtt-sbom.cdx.json"
@@ -58,7 +59,15 @@ bench-check:
 example:
 	cargo run --example dtt
 
-verify: fmt-check lint test
+# Complexity ceilings, dependency baseline, README shape and Markdown.
+# Needs python3, npx and rust-code-analysis-cli 0.0.25.
+gates:
+	python3 scripts/complexity-gate.py
+	python3 scripts/dependency-gate.py
+	python3 scripts/check-readme.py
+	npx --yes markdownlint-cli2@0.18.1
+
+verify: fmt-check lint test gates
 	@echo ""
 	@echo "✅ Ready to commit. Don't forget: git commit -S"
 

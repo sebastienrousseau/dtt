@@ -1,0 +1,17 @@
+// markdownlint configuration (npx markdownlint-cli2, run in CI).
+{
+  "config": {
+    // Tables, URLs and long code references cannot wrap.
+    "MD013": false,
+    // The README template's centred header is built from these elements.
+    "MD033": { "allowed_elements": ["p", "img", "h1", "a"] },
+    // Files may open with an SPDX comment, before the heading.
+    "MD041": false,
+    // Keep-a-Changelog repeats "### Added" under each release.
+    "MD024": { "siblings_only": true },
+    // The README template groups its contents under bold labels.
+    "MD036": false
+  },
+  "globs": ["**/*.md"],
+  "ignores": [".git/**", "target/**", "**/node_modules/**"]
+}

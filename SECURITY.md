@@ -1,13 +1,21 @@
-# Security
+# Security Policy
 
 We take the security of our software products and services seriously,
 which includes all source code repositories managed through our GitHub
 repositories.
 
-If you believe you have found a security vulnerability in any of our
+If you believe you have found a security vulnerability in this
 repository, please report it to us as described below.
 
+## Supported versions
+
+Only the latest published version receives security fixes.
+
 ## Reporting Security Issues
+
+Report privately through
+[a GitHub security advisory](https://github.com/sebastienrousseau/dtt/security/advisories/new).
+Do not open a public issue.
 
 Please include the requested information listed below (as much as you
 can provide) to help us better understand the nature and scope of the

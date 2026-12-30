@@ -162,3 +162,35 @@ jobs:
           name: dtt-sbom
           path: dtt-sbom.cdx.json
           if-no-files-found: error
+
+  gates:
+    # Complexity ceilings, the dependency baseline, the README's shape
+    # and Markdown: `make gates`.
+    name: Quality gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The version the complexity baseline was measured with; bump both
+      # together.
+      - name: Install rust-code-analysis-cli
+        uses: taiki-e/install-action@22bcfa50df7492e061fabef284e558f934ac863e # v2.91.9
+        with:
+          tool: rust-code-analysis-cli@0.0.25
+
+      - name: Complexity ceilings
+        run: scripts/complexity-gate.py
+
+      - name: Dependency baseline
+        run: scripts/dependency-gate.py
+
+      - name: README follows the template
+        run: scripts/check-readme.py
+
+      - name: Markdown lint
+        run: npx --yes markdownlint-cli2@0.18.1

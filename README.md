@@ -1,35 +1,55 @@
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+
 <p align="center">
-  <img src="https://cloudcdn.pro/dtt/v1/logos/dtt.svg" alt="DateTime (DTT) logo" width="128" />
+  <img src="https://cloudcdn.pro/dtt/v1/logos/dtt.svg" alt="DTT logo" width="128" />
 </p>
 
-<h1 align="center">DateTime (DTT)</h1>
+<h1 align="center">DTT</h1>
 
 <p align="center">
-  <strong>An ergonomic Rust library for parsing, validating, manipulating, and formatting dates, times, and timezones — with guaranteed round-trip safety and unambiguous timezone codes.</strong>
+  DateTime (DTT) is a Rust library for parsing, validating, manipulating and formatting dates, times and timezones, with round-trip safety and unambiguous timezone codes.
 </p>
 
 <p align="center">
-  <a href="https://github.com/sebastienrousseau/dtt/actions"><img src="https://img.shields.io/github/actions/workflow/status/sebastienrousseau/dtt/ci.yml?style=for-the-badge&logo=github" alt="Build" /></a>
-  <a href="https://crates.io/crates/dtt"><img src="https://img.shields.io/crates/v/dtt.svg?style=for-the-badge&color=fc8d62&logo=rust" alt="Crates.io" /></a>
-  <a href="https://docs.rs/dtt"><img src="https://img.shields.io/badge/docs.rs-dtt-66c2a5?style=for-the-badge&labelColor=555555&logo=docs.rs" alt="Docs.rs" /></a>
-  <a href="https://codecov.io/gh/sebastienrousseau/dtt"><img src="https://img.shields.io/codecov/c/github/sebastienrousseau/dtt?style=for-the-badge&logo=codecov" alt="Coverage" /></a>
-  <a href="https://lib.rs/crates/dtt"><img src="https://img.shields.io/badge/lib.rs-v0.0.15-orange.svg?style=for-the-badge" alt="lib.rs" /></a>
+  <a href="https://github.com/sebastienrousseau/dtt/actions"><img src="https://img.shields.io/github/actions/workflow/status/sebastienrousseau/dtt/ci.yml?style=for-the-badge&logo=github" alt="Build" height="28" /></a>
+  <a href="https://crates.io/crates/dtt"><img src="https://img.shields.io/crates/v/dtt.svg?style=for-the-badge&color=fc8d62&logo=rust" alt="Crates.io" height="28" /></a>
+  <a href="https://docs.rs/dtt"><img src="https://img.shields.io/badge/docs.rs-dtt-66c2a5?style=for-the-badge&labelColor=555555&logo=docs.rs" alt="Docs.rs" height="28" /></a>
+  <a href="https://codecov.io/gh/sebastienrousseau/dtt"><img src="https://img.shields.io/codecov/c/github/sebastienrousseau/dtt?style=for-the-badge&logo=codecov" alt="Coverage" height="28" /></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/sebastienrousseau/dtt"><img src="https://img.shields.io/ossf-scorecard/github.com/sebastienrousseau/dtt?style=for-the-badge&label=OpenSSF%20Scorecard&logo=openssf" alt="OpenSSF Scorecard" height="28" /></a>
+  <a href="#license"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg?style=for-the-badge" alt="License: MIT OR Apache-2.0" height="28" /></a>
+  <a href="https://github.com/sebastienrousseau/dtt/blob/main/docs/msrv-policy.md"><img src="https://img.shields.io/badge/rust-1.89%2B-93450a.svg?style=for-the-badge&logo=rust" alt="Rust 1.89 or later" height="28" /></a>
 </p>
 
 ---
 
-## Table of Contents
+## Contents
 
-- [Install](#install)
-- [Quick Start](#quick-start)
-- [Why DTT?](#why-dtt)
-- [Features](#features)
-- [Supported Timezone Abbreviations](#supported-timezone-abbreviations)
-- [API Highlights](#api-highlights)
-- [Development](#development)
-- [Troubleshooting](#troubleshooting)
-- [Documentation](#documentation)
-- [Contributing](#contributing)
+**Getting started**
+
+- [Install](#install): from crates.io
+- [Requirements](#requirements): Rust 1.89, platforms
+- [Quick Start](#quick-start): parse, convert, format
+
+**The DTT ecosystem**
+
+- [The DTT ecosystem](#the-dtt-ecosystem): the crate and its sites
+
+**Library reference**
+
+- [Capabilities at a glance](#capabilities-at-a-glance): the current surface by theme
+- [Ecosystem comparison](#ecosystem-comparison): what has and has not been compared
+- [Benchmarks](#benchmarks): measured figures and the budget CI holds
+- [Features](#features): design rules, timezone codes, IANA zones
+- [Configuration](#configuration): Cargo features
+- [Examples](#examples): the API by task
+
+**Operational**
+
+- [When not to use DTT](#when-not-to-use-dtt): limitations
+- [Development](#development): make targets, contributing
+- [Security](#security): reporting and guarantees
+- [Documentation](#documentation): reference docs and troubleshooting
+- [Stability guarantees](#stability-guarantees): versioning and minimum Rust
 - [License](#license)
 
 ---
@@ -47,7 +67,12 @@ Or add to `Cargo.toml`:
 dtt = "0.0.15"
 ```
 
-### Prerequisites
+[Repology](https://repology.org/project/rust:dtt/versions) tracks which
+distributions ship DTT.
+
+---
+
+## Requirements
 
 DTT requires **Rust 1.89.0 or later**, the floor shared by the maintainer's Rust crates. The dependency graph alone needs 1.88.0 (`time = 0.3.47`, which carries the upstream fix for [RUSTSEC stack-exhaustion DoS](https://rustsec.org/) in `time < 0.3.47`).
 
@@ -72,7 +97,7 @@ fn main() -> Result<(), AppError> {
     let now = DateTime::new();
     println!("Current time: {}", now);
 
-    // Parse — strict, offset-required for time-bearing inputs
+    // Parse: strict, offset-required for time-bearing inputs
     let parsed = DateTime::parse("2024-01-15T10:30:00Z")?;
     println!("Parsed: {}", parsed);
 
@@ -105,7 +130,64 @@ cargo run --example dtt
 
 ---
 
-## Why DTT?
+## The DTT ecosystem
+
+DTT is one crate, with no companion crates.
+
+| Component | Purpose | Use case |
+| :--- | :--- | :--- |
+| [`dtt`](https://crates.io/crates/dtt) | The library | Dates and times in a Rust program |
+| [docs.dttlib.com](https://docs.dttlib.com/dtt/index.html) | API documentation of `main` | Reading what the next release holds |
+| [dttlib.com](https://dttlib.com/) | The project website | An introduction to DTT |
+
+---
+
+## Capabilities at a glance
+
+| Area | What DTT does |
+| :--- | :--- |
+| **Parsing** | RFC 3339 with offset, RFC 2822, ISO 8601 calendar, week and ordinal dates, custom format strings |
+| **Formatting** | RFC 3339 (also allocation-free into a buffer), ISO 8601 week and ordinal dates, custom format descriptors |
+| **Validation** | Components, ranges, leap years, ISO 8601, time strings |
+| **Arithmetic** | `add_days`, `add_months`, `add_years` (overflow-checked), business days with pluggable holiday calendars |
+| **Comparisons** | `Eq`, `Ord`, `Hash`, all UTC-normalised |
+| **Ranges** | `DateTimeRange` with `contains`, `intersects`, `intersection`, `union`, `duration` |
+| **Calendar helpers** | `start_of_week`, `end_of_month`, `iso_week`, `iso_year` |
+| **Timezone support** | 24 disambiguated abbreviations + custom offsets; IANA zones with DST behind `iana-tz` |
+| **Serialization** | `serde` round-trip via canonical RFC 3339 strings |
+| **Cross-platform** | macOS, Linux, WSL, Windows |
+
+---
+
+## Ecosystem comparison
+
+DTT has not been measured against `chrono`, `jiff` or other date
+libraries, so this README makes no claim about them. DTT is built on the
+[`time`](https://crates.io/crates/time) crate, and adds suffixed timezone
+codes, business days, ranges and stricter validation on top of it. The
+[roadmap](docs/roadmap.md) records why there is no `chrono` compatibility
+layer.
+
+---
+
+## Benchmarks
+
+CI fails when parsing an RFC 3339 timestamp takes more than 200 ns on
+average ([`tools/bench_regression.sh`](tools/bench_regression.sh)).
+Figures recorded for 0.0.15 in the [changelog](CHANGELOG.md):
+
+| Scenario | Mean | Environment |
+| :--- | ---: | :--- |
+| `format_rfc3339` | 15.4 ns | Apple A18 Pro |
+| `format_rfc3339_into` (no allocation) | 12.6 ns | Apple A18 Pro |
+
+Run them on your machine with `make bench`.
+
+---
+
+## Features
+
+### Design rules
 
 Most datetime libraries silently produce wrong answers in surprising places. DTT is designed to **fail loudly** rather than guess:
 
@@ -116,26 +198,7 @@ Most datetime libraries silently produce wrong answers in surprising places. DTT
 - **UTC-normalised equality:** Two `DateTime` values that represent the same instant compare equal regardless of which offset they were stored in.
 - **Strict validation:** `is_valid_year` is bounded to the actual `time::Date` range (`-9999..=9999`), so the validator and the builder always agree.
 
----
-
-## Features
-
-| | |
-| :--- | :--- |
-| **Parsing** | RFC 3339 with offset, RFC 2822, ISO 8601 calendar, week and ordinal dates, custom format strings |
-| **Formatting** | RFC 3339 (also allocation-free into a buffer), ISO 8601 week and ordinal dates, custom format descriptors |
-| **Validation** | Components, ranges, leap years, ISO 8601, time strings |
-| **Arithmetic** | `add_days`, `add_months`, `add_years` (overflow-checked), business days with pluggable holiday calendars |
-| **Comparisons** | `Eq`, `Ord`, `Hash` — all UTC-normalised |
-| **Ranges** | `DateTimeRange` with `contains`, `intersects`, `intersection`, `union`, `duration` |
-| **Calendar helpers** | `start_of_week`, `end_of_month`, `iso_week`, `iso_year` |
-| **Timezone support** | 24 disambiguated abbreviations + custom offsets; IANA zones with DST behind `iana-tz` |
-| **Serialization** | `serde` round-trip via canonical RFC 3339 strings |
-| **Cross-platform** | macOS, Linux, WSL, Windows |
-
----
-
-## Supported Timezone Abbreviations
+### Supported timezone abbreviations
 
 Common abbreviations are intentionally **disambiguated**. Bare codes like `EST`, `CST`, `IST`, and `WADT` are **not accepted** because they refer to multiple zones in the real world.
 
@@ -191,7 +254,27 @@ The zone data is embedded (no filesystem access) and the feature is off by defau
 
 ---
 
-## API Highlights
+## Configuration
+
+DTT reads no configuration file. Cargo features choose what is compiled in:
+
+| Feature | Default | Effect |
+| :--- | :---: | :--- |
+| `serde` | on | Serialises a `DateTime` as an RFC 3339 string |
+| `iana-tz` | off | IANA zone names with daylight saving, from embedded data |
+
+For the smallest dependency tree, turn the defaults off:
+
+```toml
+dtt = { version = "0.0.15", default-features = false }
+```
+
+---
+
+## Examples
+
+Runnable programs are in [`examples/`](https://github.com/sebastienrousseau/dtt/tree/main/examples); run one with
+`cargo run --example parse`.
 
 ### Construction
 
@@ -321,6 +404,19 @@ assert_eq!(secs, Some(30));
 
 ---
 
+## When not to use DTT
+
+- **Leap seconds:** the `time` crate does not model them, so neither does DTT.
+- **Other calendars:** only the Gregorian calendar is supported.
+- **Local wall-clock times in an IANA zone:** DTT converts instants into a
+  zone, but cannot yet build an instant from a local time there.
+- **Localised output:** month and day names are not translated.
+- **Years outside -9999 to 9999** are rejected.
+
+The [roadmap](docs/roadmap.md) says which of these are out of scope for good.
+
+---
+
 ## Development
 
 Clone, build, and verify in under a minute on any platform:
@@ -337,8 +433,8 @@ The `Makefile` is a thin wrapper around the underlying Cargo commands,
 so the equivalent direct invocations also work:
 
 ```bash
-cargo build                                # build the library and binary
-cargo test                                 # run all 240+ tests
+cargo build                                # build the library
+cargo test                                 # run every test
 cargo clippy --all-targets -- -D warnings  # lint with strict warnings
 cargo fmt --check                          # verify formatting
 cargo doc --no-deps --open                 # open API docs in your browser
@@ -350,35 +446,9 @@ All commands work identically on macOS, Linux, and WSL. CI exercises
 the same matrix on Linux, macOS, **and** Windows on every PR via
 [`.github/workflows/cross-platform.yml`](.github/workflows/cross-platform.yml).
 
----
+### Contributing
 
-## Troubleshooting
-
-| Symptom | Likely cause | Fix |
-|---------|--------------|-----|
-| `feature 'edition2024' is required` from `time-core` | Rust < 1.88.0 | `rustup update stable` |
-| `Err(InvalidTimezone)` for `"EST"`, `"CST"`, `"IST"` | Bare ambiguous codes are rejected by design | Use a suffixed form (e.g. `EST_USA`, `IST_INDIA`) |
-| `Err(InvalidFormat)` parsing `"2024-01-01T12:00:00"` | RFC 3339 requires an offset | Append `Z` or `+HH:MM` |
-| `Err(InvalidTimezone)` from `new_with_custom_offset(5, -30)` | Mixed-sign offsets are rejected | Pass same-sign components, e.g. `(4, 30)` |
-| `Err(InvalidDate)` from `from_components(10000, ...)` | `time::Date` only supports `-9999..=9999` | Use a year inside that range |
-| Tests fail with environment-variable race | `cargo test` runs tests in parallel | Already mitigated via `serial_test`; use `cargo test -- --test-threads=1` if you have a custom env-var test |
-
----
-
-## Documentation
-
-- **API reference:** <https://docs.rs/dtt>
-- **End-to-end example:** [`examples/dtt.rs`](examples/dtt.rs)
-- **Benchmarks:** [`benches/criterion.rs`](benches/criterion.rs) — run with `cargo bench`
-- **Changelog:** [`CHANGELOG.md`](CHANGELOG.md)
-- **Security policy:** [`.github/SECURITY.md`](.github/SECURITY.md)
-- **Code of conduct:** [`.github/CODE-OF-CONDUCT.md`](.github/CODE-OF-CONDUCT.md)
-
----
-
-## Contributing
-
-Contributions are welcome. Please read [`CONTRIBUTING.md`](CONTRIBUTING.md) — in particular, **all commits must be cryptographically signed** (`git commit -S`).
+Contributions are welcome. Please read [`CONTRIBUTING.md`](CONTRIBUTING.md), in particular, **all commits must be cryptographically signed** (`git commit -S`).
 
 Quick checklist before opening a PR:
 
@@ -396,8 +466,55 @@ git commit -S -m "feat(dtt): your conventional commit message"
 
 ---
 
+## Security
+
+Report a vulnerability privately, as [`SECURITY.md`](SECURITY.md) says, never
+in a public issue.
+
+- **Memory safety:** the crate forbids `unsafe` code.
+- **Dependencies:** CI runs cargo-audit and cargo-deny on every change, and
+  `scripts/dependency-gate.py` fails when a new dependency appears.
+- **Releases:** crates.io Trusted Publishing, with no stored registry token.
+
+---
+
+## Documentation
+
+- **API reference:** <https://docs.rs/dtt>
+- **Architecture:** [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
+- **Timezone and DST rules:** [`docs/iana-dst-policy.md`](docs/iana-dst-policy.md)
+- **Dependencies and their reasons:** [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md)
+- **Roadmap:** [`docs/roadmap.md`](docs/roadmap.md)
+- **Changelog:** [`CHANGELOG.md`](CHANGELOG.md)
+- **Code of conduct:** [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)
+
+### Troubleshooting
+
+| Symptom | Likely cause | Fix |
+|---------|--------------|-----|
+| `feature 'edition2024' is required` from `time-core` | Rust < 1.88.0 | `rustup update stable` |
+| `Err(InvalidTimezone)` for `"EST"`, `"CST"`, `"IST"` | Bare ambiguous codes are rejected by design | Use a suffixed form (e.g. `EST_USA`, `IST_INDIA`) |
+| `Err(InvalidFormat)` parsing `"2024-01-01T12:00:00"` | RFC 3339 requires an offset | Append `Z` or `+HH:MM` |
+| `Err(InvalidTimezone)` from `new_with_custom_offset(5, -30)` | Mixed-sign offsets are rejected | Pass same-sign components, e.g. `(4, 30)` |
+| `Err(InvalidDate)` from `from_components(10000, ...)` | `time::Date` only supports `-9999..=9999` | Use a year inside that range |
+| Tests fail with environment-variable race | `cargo test` runs tests in parallel | Already mitigated via `serial_test`; use `cargo test -- --test-threads=1` if you have a custom env-var test |
+
+---
+
+## Stability guarantees
+
+- **API:** DTT follows Semantic Versioning. Until 1.0.0 any release may break
+  the API; each break is listed under Breaking in the [changelog](CHANGELOG.md).
+- **Minimum Rust:** 1.89.0. It rises only as the
+  [MSRV policy](docs/msrv-policy.md) allows, and CI tests every change on it.
+- **Output:** parsing what `format_rfc3339` wrote returns the same instant.
+
+---
+
 ## License
 
-Dual-licensed under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) or [MIT](https://opensource.org/licenses/MIT), at your option.
+Dual-licensed under [Apache 2.0](LICENSE-APACHE) or [MIT](LICENSE-MIT), at your
+option.
 
-<p align="right"><a href="#datetime-dtt">Back to Top</a></p>
+**THE ARCHITECT** ᴬ [Sebastien Rousseau](https://sebastienrousseau.com)
+**THE ENGINE** ᵞ [EUXIS](https://euxis.co) ᴬ Enterprise Unified Execution Intelligence System
