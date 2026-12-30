@@ -38,7 +38,7 @@ TOOL = re.compile(r"^\s*tool:\s*(.+)$", re.MULTILINE)
 COMMENT = re.compile(r"^\s*#.*$", re.MULTILINE)
 CARGO_INSTALL = re.compile(r"cargo (?:install|binstall)\s+(?:--\S+\s+)*([A-Za-z0-9_-]+)")
 PIPX = re.compile(r"pipx run\s+(?:--\S+\s+)*([A-Za-z0-9_.-]+)")
-NPX = re.compile(r'npx\s+(?:--?[A-Za-z-]+\s+)*["\']?(@?[A-Za-z0-9_][A-Za-z0-9_./-]*)')
+NPX = re.compile(r'npx\s+(?:-[A-Za-z-]+\s+)*["\']?(@?[A-Za-z0-9_][A-Za-z0-9_./-]*)')
 HOOK_REPO = re.compile(r"^\s*-\s*repo:\s*(\S+)", re.MULTILINE)
 
 
