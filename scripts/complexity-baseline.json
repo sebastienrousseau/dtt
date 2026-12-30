@@ -1,0 +1,22 @@
+{
+  "ceilings": {
+    "cognitive": 15,
+    "cyclomatic": 10,
+    "file_lines": 500,
+    "halstead": 30,
+    "sloc": 60
+  },
+  "files": {
+    "src/datetime/mod.rs": 1516,
+    "src/macros.rs": 537
+  },
+  "functions": {
+    "src/datetime/mod.rs::DateTime::add_months": {
+      "cognitive": 0.0,
+      "cyclomatic": 12.0,
+      "halstead": 18.3,
+      "sloc": 42.0
+    }
+  },
+  "notes": {}
+}

@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Compliance tier this repository targets (AGENTS.md section 5.1 of the
+# portfolio standard; public repositories default to L2).
+tier: L2
+criticality: standard
+owner: sebastienrousseau

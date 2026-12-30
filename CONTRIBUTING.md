@@ -30,7 +30,8 @@ make verify
 ```
 
 The `make verify` target runs `cargo fmt --check`, `cargo clippy
---all-targets -- -D warnings`, and `cargo test --all-targets`.
+--all-targets -- -D warnings`, `cargo test --all-targets` and the gates in
+`scripts/` (complexity, dependencies, README shape, Markdown).
 Run `make help` for the full list of tasks.
 
 If `make` is unavailable, the equivalent raw commands are:
@@ -157,7 +158,7 @@ Your PR should:
 
 - [ ] Have a clear title following Conventional Commits.
 - [ ] Be based on an up-to-date `main`.
-- [ ] Pass `cargo test` (240+ tests should be green).
+- [ ] Pass `cargo test` (every test green).
 - [ ] Pass `cargo clippy --all-targets -- -D warnings`.
 - [ ] Pass `cargo fmt --check`.
 - [ ] Include tests for any new behavior.
@@ -175,10 +176,9 @@ description, and ideally a benchmark or test demonstrating the improvement.
 | Path | Purpose |
 |------|---------|
 | `src/lib.rs` | Crate root, re-exports, `run()` entry point |
-| `src/datetime.rs` | `DateTime`, `DateTimeBuilder`, validators, calendar helpers |
+| `src/datetime/` | `DateTime`, `DateTimeBuilder`, validators, calendar helpers |
 | `src/error.rs` | `AppError`, `DateTimeError` |
 | `src/macros.rs` | User-facing `dtt_*` macros |
-| `src/main.rs` | CLI binary entry point |
 | `tests/` | Integration tests (one file per concern) |
 | `benches/criterion.rs` | Criterion micro-benchmarks |
 | `examples/dtt.rs` | End-to-end usage demo |
@@ -189,6 +189,7 @@ description, and ideally a benchmark or test demonstrating the improvement.
 | `.gitattributes` | Enforces LF line endings on shell, Rust, and config files |
 | `.github/workflows/ci.yml` | Reusable CI pipeline (lint, test, coverage, security) |
 | `.github/workflows/cross-platform.yml` | macOS/Linux/Windows test matrix on stable + MSRV |
+| `scripts/` | Quality gates and their baselines, which only shrink |
 | `deny.toml` | `cargo-deny` policy (licenses, advisories, bans) |
 | `rustfmt.toml` | Formatting rules |
 | `.deepsource.toml` | DeepSource analyzer config |
@@ -222,10 +223,5 @@ Open an issue at <https://github.com/sebastienrousseau/dtt/issues/new>.
 
 ## 7. Code of Conduct
 
-This project follows the [Code of Conduct](.github/CODE-OF-CONDUCT.md).
+This project follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 By participating, you agree to uphold it.
-
----
-
-[1]: https://github.com/sebastienrousseau/dtt
-[2]: https://github.com/sebastienrousseau/dtt/issues/new

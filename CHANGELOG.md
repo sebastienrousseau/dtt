@@ -7,8 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Breaking
+
+- The `dtt` program is removed: it took no options and only printed a
+  welcome message and the version. `cargo install dtt` no longer works.
+  The library, `dtt::run()` included, is unchanged.
+
 ### Added
 
+- Quality gates in CI and `make verify`: complexity ceilings, a dependency
+  baseline that only shrinks, the README's shape and Markdown lint.
+- An OpenSSF Scorecard workflow.
+- `docs/ARCHITECTURE.md`, `docs/DEPENDENCIES.md`, `AGENTS.md`, a bug report
+  form, a pull request template and `.compliance.yml` (tier L2).
 - `.github/workflows/release.yml` publishes to crates.io when an
   annotated `vX.Y.Z` tag matching `Cargo.toml` is pushed. It
   authenticates with crates.io Trusted Publishing (OIDC), so no
@@ -17,6 +28,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The README follows the portfolio template. `SECURITY.md` and
+  `CODE_OF_CONDUCT.md` move from `.github/` to the root, and the security
+  policy now says where to report: a private GitHub advisory.
 - The API documentation is served from
   Cloudflare Workers instead of GitHub Pages (`docs-site/wrangler.jsonc`).
   `tools/workers-site.sh` adds 301 redirects from `/`, `/dtt` and
@@ -31,6 +45,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the v0.0.6 commit SHA instead of `@main`, so a push to pipelines no
   longer changes this repository's CI without review; Dependabot moves
   the pin.
+
+### Removed
+
+- The `assert_cmd` test dependency, with the program it tested.
 
 ### Security
 
@@ -184,7 +202,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Bumped `time` 0.3.54 -> 0.3.55 in the minor-and-patch group.
 
 ## [0.0.11] — 2026-07-24
-
 
 ## [0.0.10] — 2026-06-04
 
@@ -346,7 +363,6 @@ RUSTSEC fix; downgrading would reintroduce the vulnerability.
 - Dead `[package.metadata.clippy]` block in `Cargo.toml`.
 
 [rustsec-time]: https://github.com/sebastienrousseau/dtt/security/dependabot/3
-
 
 ## [0.0.9] - 2025-01
 
